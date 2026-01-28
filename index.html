@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Absen Kelas X.A</title>
+
+<style>
+body{margin:0;font-family:Poppins,Arial,sans-serif;background:#000}
+.rgb-bg{position:fixed;inset:-50%;background:linear-gradient(45deg,#003cff,#00ffff,#0044ff);filter:blur(120px);opacity:.35;animation:rgb 12s linear infinite;z-index:-1}
+@keyframes rgb{0%{transform:translate(-20%,-20%)}50%{transform:translate(0,0)}100%{transform:translate(-20%,-20%)}}
+
+.welcome{min-height:100vh;display:flex;align-items:center;justify-content:center}
+.card{background:rgba(0,0,0,.6);padding:35px;border-radius:20px;text-align:center;box-shadow:0 0 30px #00ccff}
+.logo{width:110px;height:110px;border-radius:50%;border:4px solid #00ccff;margin:auto;
+display:flex;align-items:center;justify-content:center;
+font-size:26px;font-weight:800;color:#00ccff;box-shadow:0 0 25px #00ccff}
+button{margin-top:20px;width:100%;padding:14px;border:none;border-radius:12px;
+background:linear-gradient(135deg,#00ccff,#0055ff);color:white;font-size:18px;font-weight:bold}
+
+.absen-page{display:none;background:#f4f6f8;min-height:100vh;padding:15px}
+table{width:100%;border-collapse:collapse;background:white;font-size:14px}
+th,td{border:1px solid #ccc;padding:6px;text-align:center}
+th{background:#0077ff;color:white}
+input[type=text],input[type=date]{width:100%;border:none;text-align:center}
+
+@media(max-width:600px){table{font-size:12px}.logo{width:90px;height:90px;font-size:20px}}
+</style>
+</head>
+
+<body>
+<div class="rgb-bg"></div>
+
+<audio id="clickSound">
+  <source src="data:audio/mp3;base64,//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCA">
+</audio>
+
+<!-- WELCOME -->
+<div class="welcome" id="welcome">
+  <div class="card">
+    <div class="logo">X.A</div>
+    <h2 style="color:white">KELAS X.A</h2>
+    <p style="color:#aaa">Sistem Absen Digital</p>
+    <button onclick="bukaAbsen()">Mulai Absen</button>
+  </div>
+</div>
+
+<!-- ABSEN -->
+<div class="absen-page" id="absen">
+  <h2>Daftar Absen Harian</h2>
+  <p>Tanggal: <input type="date" id="tanggal"></p>
+
+  <table id="tabelAbsen">
+    <tr>
+      <th>No</th><th>Nama</th><th>JK</th><th>H</th><th>S</th><th>I</th><th>A</th>
+    </tr>
+  </table>
+</div>
+
+<script>
+const tabel = document.getElementById("tabelAbsen");
+const tanggalInput = document.getElementById("tanggal");
+
+// set tanggal hari ini
+tanggalInput.value = new Date().toISOString().split("T")[0];
+
+function bukaAbsen(){
+  document.getElementById("clickSound").play();
+  welcome.style.display="none";
+  absen.style.display="block";
+  buatTabel();
+  loadData();
+}
+
+// buat baris siswa
+function buatTabel(){
+  tabel.innerHTML = `
+  <tr>
+    <th>No</th><th>Nama</th><th>JK</th><th>H</th><th>S</th><th>I</th><th>A</th>
+  </tr>`;
+  for(let i=1;i<=23;i++){
+    tabel.innerHTML += `
+    <tr>
+      <td>${i}</td>
+      <td><input type="text" id="nama${i}"></td>
+      <td><input type="text" id="jk${i}"></td>
+      <td><input type="radio" name="absen${i}" value="H"></td>
+      <td><input type="radio" name="absen${i}" value="S"></td>
+      <td><input type="radio" name="absen${i}" value="I"></td>
+      <td><input type="radio" name="absen${i}" value="A"></td>
+    </tr>`;
+  }
+  tabel.addEventListener("change", saveData);
+  tabel.addEventListener("keyup", saveData);
+}
+
+function getKey(){
+  return "absen_XA_" + tanggalInput.value;
+}
+
+// SIMPAN
+function saveData(){
+  let data=[];
+  for(let i=1;i<=23;i++){
+    const status = document.querySelector(`input[name="absen${i}"]:checked`);
+    data.push({
+      nama: document.getElementById(`nama${i}`).value,
+      jk: document.getElementById(`jk${i}`).value,
+      absen: status ? status.value : ""
+    });
+  }
+  localStorage.setItem(getKey(), JSON.stringify(data));
+}
+
+// LOAD
+function loadData(){
+  const data = JSON.parse(localStorage.getItem(getKey()));
+  if(!data) return;
+  data.forEach((d,i)=>{
+    document.getElementById(`nama${i+1}`).value = d.nama;
+    document.getElementById(`jk${i+1}`).value = d.jk;
+    if(d.absen){
+      document.querySelector(`input[name="absen${i+1}"][value="${d.absen}"]`).checked=true;
+    }
+  });
+}
+
+// ganti tanggal → load data lain
+tanggalInput.addEventListener("change", ()=>{
+  buatTabel();
+  loadData();
+});
+</script>
+
+</body>
+</html>
